@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manzilni Tanlash</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-desc: #94a3b8;
+            --clock-bg: rgba(255, 255, 255, 0.08);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .light-theme {
+            --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(0, 0, 0, 0.08);
+            --text-main: #102a43;
+            --text-desc: #486581;
+            --clock-bg: rgba(0, 0, 0, 0.05);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .theme-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--clock-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .live-clock {
+            background: var(--clock-bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0); scale: 1; }
+        }
+
+        .icon-box {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px auto;
+            font-size: 28px;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        h2 {
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        p {
+            color: var(--text-desc);
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-1 { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .btn-2 { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+
+        .btn-reset {
+            margin-top: 15px;
+            background: var(--clock-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            display: none;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            min-height: 22px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="mainCard">
+        <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙</button>
+        <div class="live-clock" id="liveClock">00:00:00</div>
+
+        <div class="icon-box" id="mainIcon">📍</div>
+        <h2>Manzilni Tanlang</h2>
+        <p>Qaysi manzilga bormoqchiligingizni tanlang. Statistika avtomatik hisoblanadi.</p>
+        
+        <div class="btn-group" id="btnGroup">
+            <button class="btn btn-1" id="btn1" onclick="sendChoice('Stansiya', 'btn1')">
+                <span>🚆</span> Stansiya
+            </button>
+            <button class="btn btn-2" id="btn2" onclick="sendChoice('Orom Bozor', 'btn2')">
+                <span>🛒</span> Orom Bozor
+            </button>
+        </div>
+        
+        <div id="status"></div>
+        <button class="btn-reset" id="resetBtn" onclick="resetForm()">🔄 Boshqatdan tanlash</button>
+    </div>
+
+    <script>
+        const BOT_TOKEN = "9068807599:AAH4q4Au_ZCrapvSn3G-CXT7MAMr7SOfbpI"; 
+        const CHAT_ID = "5314852743"; 
+
+        // Jonli soat
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveClock").innerText = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Oq/Qora rejim
+        function toggleTheme() {
+            document.body.classList.toggle("light-theme");
+            const isLight = document.body.classList.contains("light-theme");
+            document.getElementById("themeToggleBtn").innerText = isLight ? "☀️" : "🌙";
+            localStorage.setItem("theme", isLight ? "light" : "dark");
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem("theme") === "light") {
+                document.body.classList.add("light-theme");
+                document.getElementById("themeToggleBtn").innerText = "☀️";
+            }
+            const savedChoice = localStorage.getItem("userChoice");
+            if (savedChoice) {
+                lockUI(savedChoice);
+            }
+        };
+
+        // Telegramga yuborish va sonini hisoblash
+        async function sendChoice(destination, buttonId) {
+            const statusDiv = document.getElementById("status");
+            const activeBtn = document.getElementById(buttonId);
+            const allBtns = document.querySelectorAll(".btn");
+            const mainIcon = document.getElementById("mainIcon");
+
+            allBtns.forEach(btn => btn.disabled = true);
+            const originalHTML = activeBtn.innerHTML;
+            activeBtn.innerHTML = `<span class="spinner"></span> Yuborilmoqda...`;
+            statusDiv.innerText = "Telegramga yuborilmoqda...";
+
+            // localStorage orqali sonini bittaga oshirish
+            let stansiyaCount = parseInt(localStorage.getItem("count_Stansiya") || "0");
+            let oromCount = parseInt(localStorage.getItem("count_OromBozor") || "0");
+
+            if (destination === 'Stansiya') {
+                stansiyaCount++;
+                localStorage.setItem("count_Stansiya", stansiyaCount);
+            } else {
+                oromCount++;
+                localStorage.setItem("count_OromBozor", oromCount);
+            }
+
+            const nowTime = new Date().toLocaleTimeString('uz-UZ');
+            
+            // Botga boradigan xabar formati
+            const message = `📊 <b>Yangi tanlov qo'shildi!</b>\n\n` +
+                            `🚆 <b>Stansiya:</b> ${stansiyaCount} ta odam\n` +
+                            `🛒 <b>Orom Bozor:</b> ${oromCount} ta odam\n\n` +
+                            `🕒 <b>Oxirgi tanlov:</b> ${destination} (${nowTime})`;
+
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+            try {
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: "HTML"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    mainIcon.innerText = "✅";
+                    statusDiv.style.color = "#10b981";
+                    statusDiv.innerText = `Muvaffaqiyatli! Jami: ${destination}`;
+                    
+                    localStorage.setItem("userChoice", destination);
+                    setTimeout(() => lockUI(destination), 1000);
+                } else {
+                    throw new Error("Xatolik");
+                }
+            } catch (error) {
+                mainIcon.innerText = "❌";
+                statusDiv.style.color = "#ef4444";
+                statusDiv.innerText = "❌ Xatolik yuz berdi. Qayta urinib ko'ring.";
+                activeBtn.innerHTML = originalHTML;
+                allBtns.forEach(btn => btn.disabled = false);
+            }
+        }
+
+        function lockUI(destination) {
+            document.getElementById("btnGroup").style.display = "none";
+            document.getElementById("status").style.color = "#10b981";
+            document.getElementById("status").innerHTML = `Siz tanladingiz: <b>${destination}</b>`;
+            document.getElementById("resetBtn").style.display = "inline-block";
+        }
+
+        function resetForm() {
+            localStorage.removeItem("userChoice");
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
